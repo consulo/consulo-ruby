@@ -51,6 +51,7 @@
                     <!-- the light test application replaces these services; the real ones would bind twice -->
                     <classpathDependencyExcludes>
                         <classpathDependencyExclude>consulo:consulo-application-content-impl</classpathDependencyExclude>
+                        <classpathDependencyExclude>consulo:consulo-application-impl</classpathDependencyExclude>
                         <classpathDependencyExclude>consulo:consulo-build-ui-impl</classpathDependencyExclude>
                         <classpathDependencyExclude>consulo:consulo-code-editor-impl</classpathDependencyExclude>
                         <classpathDependencyExclude>consulo:consulo-color-scheme-impl</classpathDependencyExclude>
