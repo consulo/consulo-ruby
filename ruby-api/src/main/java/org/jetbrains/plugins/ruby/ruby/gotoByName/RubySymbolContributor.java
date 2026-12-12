@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.jetbrains.plugins.ruby.ruby.gotoByName;
 
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoSymbolContributor;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -25,6 +23,7 @@ import consulo.language.psi.search.FindSymbolParameters;
 import consulo.language.psi.stub.IdFilter;
 import consulo.language.psi.stub.StubIndex;
 import consulo.navigation.NavigationItem;
+import consulo.project.Project;
 import consulo.project.content.scope.ProjectAwareSearchScope;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.RPsiElement;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.stubs.index.RubyClassNameIndex;
@@ -33,36 +32,35 @@ import org.jetbrains.plugins.ruby.ruby.lang.psi.stubs.index.RubyModuleNameIndex;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Go to Symbol: classes, modules and methods
  */
 @ExtensionImpl
-public class RubySymbolContributor extends RubyBaseContributor implements GotoSymbolContributor
-{
-	@Override
-	public void processNames(Processor<String> processor, SearchScope searchScope, IdFilter idFilter)
-	{
-		ProjectAwareSearchScope scope = (ProjectAwareSearchScope) searchScope;
-		StubIndex.getInstance().processAllKeys(RubyClassNameIndex.KEY, processor, scope, idFilter);
-		StubIndex.getInstance().processAllKeys(RubyModuleNameIndex.KEY, processor, scope, idFilter);
-		StubIndex.getInstance().processAllKeys(RubyMethodNameIndex.KEY, processor, scope, idFilter);
-	}
+public class RubySymbolContributor extends RubyBaseContributor implements GotoSymbolContributor {
+    @Override
+    public void processNames(Predicate<String> processor, SearchScope searchScope, IdFilter idFilter) {
+        ProjectAwareSearchScope scope = (ProjectAwareSearchScope) searchScope;
+        StubIndex.getInstance().processAllKeys(RubyClassNameIndex.KEY, processor, scope, idFilter);
+        StubIndex.getInstance().processAllKeys(RubyModuleNameIndex.KEY, processor, scope, idFilter);
+        StubIndex.getInstance().processAllKeys(RubyMethodNameIndex.KEY, processor, scope, idFilter);
+    }
 
-	@Override
-	public void processElementsWithName(String name, Processor<NavigationItem> processor, FindSymbolParameters parameters)
-	{
-		GlobalSearchScope scope = parameters.isSearchInLibraries() ? GlobalSearchScope.allScope(parameters.getProject()) : GlobalSearchScope.projectScope(parameters.getProject());
-		List<RPsiElement> elements = new ArrayList<>();
-		elements.addAll(RubyClassNameIndex.find(name, parameters.getProject(), scope));
-		elements.addAll(RubyModuleNameIndex.find(name, parameters.getProject(), scope));
-		elements.addAll(RubyMethodNameIndex.find(name, parameters.getProject(), scope));
-		for(NavigationItem item : getItems(elements, parameters.getProject()))
-		{
-			if(!processor.process(item))
-			{
-				return;
-			}
-		}
-	}
+    @Override
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters parameters) {
+        Project project = parameters.getProject();
+        GlobalSearchScope scope = parameters.isSearchInLibraries()
+            ? GlobalSearchScope.allScope(project)
+            : GlobalSearchScope.projectScope(project);
+        List<RPsiElement> elements = new ArrayList<>();
+        elements.addAll(RubyClassNameIndex.find(name, project, scope));
+        elements.addAll(RubyModuleNameIndex.find(name, project, scope));
+        elements.addAll(RubyMethodNameIndex.find(name, project, scope));
+        for (NavigationItem item : getItems(elements, project)) {
+            if (!processor.test(item)) {
+                return;
+            }
+        }
+    }
 }
