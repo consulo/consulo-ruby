@@ -44,7 +44,7 @@ public abstract class RailsAbstractNode extends SimpleNode {
         myId = id;
         myEqObjects = new Object[]{id};
         myPresentation = presentation;
-        setIcon(myPresentation.getIcon(false));
+        setIcon(myPresentation.getIcon());
     }
 
     @Override
@@ -66,7 +66,7 @@ public abstract class RailsAbstractNode extends SimpleNode {
     @Override
     protected void doUpdate() {
         myPresentation = updatePresentation(myPresentation);
-        setIcon(myPresentation.getIcon(false));
+        setIcon(myPresentation.getIcon());
         setPlainText(myPresentation.getPresentableText().get());
         setIcon(getIcon());
     }
