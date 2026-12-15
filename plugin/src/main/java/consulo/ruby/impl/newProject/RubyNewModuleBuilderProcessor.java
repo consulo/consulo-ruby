@@ -124,7 +124,7 @@ public class RubyNewModuleBuilderProcessor implements NewModuleBuilderProcessor<
     private static void openEntryFile(Project project, Path file) {
         VirtualFile entry = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(file);
         if (entry != null && entry.isValid() && !project.isDisposed()) {
-            FileEditorManager.getInstance(project).openFile(entry, true);
+            FileEditorManager.getInstance(project).openFileAsync(entry, true);
         }
     }
 }

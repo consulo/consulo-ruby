@@ -16,6 +16,7 @@
 
 package org.jetbrains.plugins.ruby.rails.codeInsight.daemon;
 
+import consulo.navigation.NavigationRunner;
 import java.awt.event.MouseEvent;
 
 import javax.swing.JList;
@@ -121,7 +122,7 @@ public class RailsLineMarkerNavigator
 
 		if(targets.length == 1)
 		{
-			targets[0].navigate(true);
+			NavigationRunner.navigate(targets[0] instanceof PsiElement element ? element.getProject() : null, targets[0], true);
 			return;
 		}
 
@@ -142,7 +143,7 @@ public class RailsLineMarkerNavigator
 				{
 					PsiElement selected = (PsiElement) element;
 					LOG.assertTrue(selected.isValid());
-					((Navigatable) selected).navigate(true);
+					NavigationRunner.navigate(selected.getProject(), (Navigatable) selected, true);
 				}
 			}
 		}).createPopup().show(relativePoint);

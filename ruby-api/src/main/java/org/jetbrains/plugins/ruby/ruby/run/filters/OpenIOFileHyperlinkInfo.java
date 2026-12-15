@@ -114,7 +114,7 @@ public class OpenIOFileHyperlinkInfo implements FileHyperlinkInfo
 				}
 				if(fileDesc.getFile().isValid())
 				{
-					FileEditorManager.getInstance(project).openTextEditor(fileDesc, true);
+					FileEditorManager.getInstance(project).openTextEditorAsync(fileDesc, true);
 				}
 			}
 		});

@@ -74,7 +74,7 @@ public abstract class CreateFromTemplateActionBase extends AnAction
 				PsiElement createdElement = invokeDialogAndCreate(project, dir, selectedTemplate);
 				if(createdElement != null)
 				{
-					view.selectElement(createdElement);
+					view.selectElement(createdElement, null);
 				}
 			}
 		}

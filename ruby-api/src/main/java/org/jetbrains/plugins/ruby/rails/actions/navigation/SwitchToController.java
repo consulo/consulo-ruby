@@ -16,6 +16,7 @@
 
 package org.jetbrains.plugins.ruby.rails.actions.navigation;
 
+import consulo.navigation.NavigationRunner;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.action.EditorAction;
 import consulo.codeEditor.action.EditorActionHandler;
@@ -130,7 +131,7 @@ public class SwitchToController extends EditorAction
 
 		if(rClass instanceof Navigatable)
 		{
-			((Navigatable) rClass).navigate(true);
+			NavigationRunner.navigate(module.getProject(), (Navigatable) rClass, true);
 		}
 		else
 		{

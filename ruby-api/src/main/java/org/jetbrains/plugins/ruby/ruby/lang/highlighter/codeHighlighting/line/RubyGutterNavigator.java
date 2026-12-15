@@ -16,6 +16,7 @@
 
 package org.jetbrains.plugins.ruby.ruby.lang.highlighter.codeHighlighting.line;
 
+import consulo.navigation.NavigationRunner;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.RPsiElement;
 
 
@@ -77,7 +78,7 @@ public class RubyGutterNavigator
 
 		if(targets.length == 1)
 		{
-			targets[0].navigate(true);
+			NavigationRunner.navigate(targets[0] instanceof PsiElement element ? element.getProject() : null, targets[0], true);
 			return;
 		}
 
@@ -98,7 +99,7 @@ public class RubyGutterNavigator
 				{
 					PsiElement selected = (PsiElement) element;
 					LOG.assertTrue(selected.isValid());
-					((Navigatable) selected).navigate(true);
+					NavigationRunner.navigate(selected.getProject(), (Navigatable) selected, true);
 				}
 			}
 		}).createPopup().show(new RelativePoint(e));

@@ -16,6 +16,11 @@
 
 package org.jetbrains.plugins.ruby.ruby.lang.findUsages;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.navigation.Navigatable;
 import consulo.virtualFileSystem.status.FileStatus;
 import org.jetbrains.plugins.ruby.RBundle;
 import consulo.usage.UsageGroup;
@@ -66,19 +71,15 @@ class RubyTextMatchedGroup implements UsageGroup
 	}
 
 	@Override
-	public void navigate(boolean b)
+	public Coroutine<NavigationRequest, NavigationResult> navigateAsync()
 	{
+		return Navigatable.noNavigation();
 	}
 
 	@Override
-	public boolean canNavigate()
+	public NavigateOptions calcNavigateOptions()
 	{
-		return false;
+		return NavigateOptions.NONE;
 	}
 
-	@Override
-	public boolean canNavigateToSource()
-	{
-		return false;
-	}
 }

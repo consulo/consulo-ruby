@@ -16,6 +16,11 @@
 
 package org.jetbrains.plugins.ruby.ruby.projectview;
 
+import consulo.annotation.access.RequiredReadAction;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.RFile;
 
 import org.jetbrains.plugins.ruby.ruby.lang.psi.controlStructures.modules.RModule;
@@ -100,21 +105,16 @@ public class RModuleNode extends ProjectViewNode<RModule>
 	}
 
 	@Override
-	public void navigate(boolean requestFocus)
+	public Coroutine<NavigationRequest, NavigationResult> navigateAsync()
 	{
-		((Navigatable) getPsiElement()).navigate(requestFocus);
+		return Navigatable.navigationTo(request -> getPsiElement() instanceof Navigatable navigatable ? navigatable : null);
 	}
 
 	@Override
-	public boolean canNavigate()
+	@RequiredReadAction
+	public NavigateOptions calcNavigateOptions()
 	{
-		return canNavigateToSource();
-	}
-
-	@Override
-	public boolean canNavigateToSource()
-	{
-		return getPsiElement() instanceof Navigatable;
+		return NavigateOptions.of(getPsiElement() instanceof Navigatable);
 	}
 
 	public RStructuralElement getPsiElement()

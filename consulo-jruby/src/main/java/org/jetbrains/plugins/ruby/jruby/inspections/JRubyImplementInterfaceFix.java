@@ -16,6 +16,7 @@
 
 package org.jetbrains.plugins.ruby.jruby.inspections;
 
+import consulo.ui.UIAccess;
 import consulo.application.Application;
 import consulo.codeEditor.Editor;
 import consulo.fileEditor.FileEditorManager;
@@ -71,10 +72,19 @@ public class JRubyImplementInterfaceFix implements LocalQuickFix
 		{
 			return;
 		}
-		final Editor editor = FileEditorManager.getInstance(project).openTextEditor(OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).offset(myEndElement.getTextOffset()).build(), true);
-		if(editor != null && handler.isValidFor(editor, file))
-		{
-			handler.invoke(project, editor, file);
-		}
+		// the editor is not available at once, the handler is invoked when the file is opened
+		FileEditorManager.getInstance(project)
+			.openTextEditorAsync(OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).offset(myEndElement.getTextOffset()).build(), true)
+			.whenCompleteAsync((editor, error) ->
+			{
+				if(error != null || editor == null || editor.isDisposed() || project.isDisposed() || !file.isValid())
+				{
+					return;
+				}
+				if(handler.isValidFor(editor, file))
+				{
+					handler.invoke(project, editor, file);
+				}
+			}, UIAccess.current());
 	}
 }
