@@ -13,38 +13,30 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package consulo.jruby.lang.searcher;
 
 import com.intellij.java.indexing.search.searches.OverridingMethodsSearch;
 import com.intellij.java.indexing.search.searches.OverridingMethodsSearchExecutor;
 import com.intellij.java.language.psi.PsiMethod;
-import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
-import java.util.function.Predicate;
-import consulo.application.util.query.QueryExecutor;
-import consulo.language.psi.PsiElement;
+import consulo.application.ReadAction;
 import consulo.language.psi.search.PsiSearchHelper;
 import consulo.language.psi.search.UsageSearchContext;
 import jakarta.annotation.Nonnull;
 
+import java.util.function.Predicate;
+
 /**
- * Created by IntelliJ IDEA.
- *
- * @author: oleg
- * @date: Mar 17, 2008
+ * @author oleg
+ * @since 2008-03-17
  */
-public class JRubyOverridingMethodsSearch implements OverridingMethodsSearchExecutor
-{
-	@Override
-	public boolean execute(@Nonnull OverridingMethodsSearch.SearchParameters params, @Nonnull Predicate<? super PsiMethod> consumer)
-	{
-		final PsiMethod method = params.getMethod();
+public class JRubyOverridingMethodsSearch implements OverridingMethodsSearchExecutor {
+    @Override
+    public boolean execute(@Nonnull OverridingMethodsSearch.SearchParameters params, @Nonnull Predicate<? super PsiMethod> consumer) {
+        PsiMethod method = params.getMethod();
+        String name = ReadAction.compute(method::getName);
 
-		final String name = ApplicationManager.getApplication().runReadAction((Computable<String>) () -> method.getName());
-
-		final JRubyOverridingMethodsProcessor processor = new JRubyOverridingMethodsProcessor(method, name, consumer);
-		return PsiSearchHelper.SERVICE.getInstance(method.getProject()).
-				processElementsWithWord(processor, params.getScope(), name, UsageSearchContext.IN_CODE, true);
-	}
+        JRubyOverridingMethodsProcessor processor = new JRubyOverridingMethodsProcessor(method, name, consumer);
+        return PsiSearchHelper.SERVICE.getInstance(method.getProject())
+            .processElementsWithWord(processor, params.getScope(), name, UsageSearchContext.IN_CODE, true);
+    }
 }

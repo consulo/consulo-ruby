@@ -13,46 +13,33 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package consulo.jruby.lang.searcher;
 
 import com.intellij.java.language.psi.PsiMethod;
-import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
-import java.util.function.Predicate;
+import consulo.application.ReadAction;
 import consulo.application.util.query.QueryExecutor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.search.PsiSearchHelper;
 import consulo.language.psi.search.UsageSearchContext;
 
-/**
- * Created by IntelliJ IDEA.
- *
- * @author: oleg
- * @date: Mar 17, 2008
- */
-public class JRubyImplementingMethodsSearch implements QueryExecutor<PsiElement, PsiElement>
-{
-	@Override
-	public boolean execute(final PsiElement sourceElement, final Predicate<? super PsiElement> consumer)
-	{
-		if(sourceElement instanceof PsiMethod)
-		{
-			final PsiMethod method = ((PsiMethod) sourceElement);
-			final String name = ApplicationManager.getApplication().runReadAction(new Computable<String>()
-			{
-				@Override
-				public String compute()
-				{
-					return method.getName();
-				}
-			});
+import java.util.function.Predicate;
 
-			final JRubyImplementingMethodsProcessor processor = new JRubyImplementingMethodsProcessor(method, name, consumer);
-			return PsiSearchHelper.SERVICE.getInstance(method.getProject()).
-					processElementsWithWord(processor, GlobalSearchScope.allScope(sourceElement.getProject()), name, UsageSearchContext.IN_CODE, true);
-		}
-		return true;
-	}
+/**
+ * @author oleg
+ * @since 2008-03-17
+ */
+public class JRubyImplementingMethodsSearch implements QueryExecutor<PsiElement, PsiElement> {
+    @Override
+    public boolean execute(PsiElement sourceElement, Predicate<? super PsiElement> consumer) {
+        if (sourceElement instanceof PsiMethod method) {
+            String name = ReadAction.compute(method::getName);
+
+            JRubyImplementingMethodsProcessor processor = new JRubyImplementingMethodsProcessor(method, name, consumer);
+            GlobalSearchScope scope = GlobalSearchScope.allScope(sourceElement.getProject());
+            return PsiSearchHelper.SERVICE.getInstance(method.getProject())
+                .processElementsWithWord(processor, scope, name, UsageSearchContext.IN_CODE, true);
+        }
+        return true;
+    }
 }
