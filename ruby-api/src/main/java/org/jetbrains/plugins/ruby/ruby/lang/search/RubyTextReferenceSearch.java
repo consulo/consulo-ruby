@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.jetbrains.plugins.ruby.ruby.lang.search;
 
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
+import consulo.application.ReadAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiNamedElement;
 import consulo.language.psi.PsiReference;
@@ -33,41 +31,31 @@ import org.jetbrains.plugins.ruby.ruby.lang.psi.variables.RIdentifier;
 import java.util.function.Predicate;
 
 /**
- * Created by IntelliJ IDEA.
- *
- * @author: oleg
- * @date: Dec 3, 2007
+ * @author oleg
+ * @since 2007-12-03
  */
 @ExtensionImpl
 public class RubyTextReferenceSearch implements ReferencesSearchQueryExecutor {
-
     @Override
-    public boolean execute(@Nonnull final ReferencesSearch.SearchParameters params, @Nonnull final Predicate<? super PsiReference> consumer) {
-        final PsiElement element2Search = params.getElementToSearch();
-        if (element2Search instanceof PsiNamedElement && element2Search instanceof RPsiElement) {
-            final String name = ApplicationManager.getApplication().runReadAction(new Computable<String>() {
-                @Override
-                public String compute() {
-                    return ((PsiNamedElement) element2Search).getName();
-                }
-            });
+    public boolean execute(@Nonnull ReferencesSearch.SearchParameters params, @Nonnull Predicate<? super PsiReference> consumer) {
+        PsiElement element2Search = params.getElementToSearch();
+        if (element2Search instanceof PsiNamedElement namedElem && namedElem instanceof RPsiElement) {
+            String name = ReadAction.compute(namedElem::getName);
             // we don`t search elements with null name
             if (name == null) {
                 return false;
             }
             // we don`t search local variables
-            if (element2Search instanceof RIdentifier) {
-                final RIdentifier rIdentifier = (RIdentifier) element2Search;
+            if (element2Search instanceof RIdentifier rIdentifier) {
                 if (rIdentifier.isParameter() || rIdentifier.isLocalVariable()) {
                     return true;
                 }
             }
-            final RubyOccurenceProcessor processor = new RubyOccurenceProcessor(element2Search, name, consumer);
+            RubyOccurenceProcessor processor = new RubyOccurenceProcessor(element2Search, name, consumer);
             short searchContext = UsageSearchContext.IN_CODE;
-            return PsiSearchHelper.SERVICE.getInstance(element2Search.getProject()).
-                processElementsWithWord(processor, params.getEffectiveSearchScope(), name, searchContext, true);
+            return PsiSearchHelper.SERVICE.getInstance(element2Search.getProject())
+                .processElementsWithWord(processor, params.getEffectiveSearchScope(), name, searchContext, true);
         }
         return true;
     }
-
 }
