@@ -13,111 +13,90 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.jetbrains.plugins.ruby.ruby.run.filters;
 
-import java.io.File;
-
-import consulo.application.ApplicationManager;
 import consulo.execution.ui.console.FileHyperlinkInfo;
-import consulo.project.Project;
-import consulo.virtualFileSystem.LocalFileSystem;
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
-import org.jetbrains.plugins.ruby.support.utils.IdeaInternalUtil;
 import consulo.fileEditor.FileEditorManager;
 import consulo.navigation.OpenFileDescriptor;
 import consulo.navigation.OpenFileDescriptorFactory;
-import consulo.util.lang.ref.Ref;
+import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.util.lang.ref.SimpleReference;
+import consulo.virtualFileSystem.LocalFileSystem;
 import consulo.virtualFileSystem.VirtualFile;
-import consulo.util.lang.function.ThrowableRunnable;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
+import org.jetbrains.plugins.ruby.support.utils.IdeaInternalUtil;
+
+import java.io.File;
 
 /**
- * Created by IntelliJ IDEA.
- *
- * @author: Roman Chernyatchik
- * @date: Jan 16, 2008
+ * @author Roman Chernyatchik
+ * @since 2008-01-16
  */
-public class OpenIOFileHyperlinkInfo implements FileHyperlinkInfo
-{
-	private final Project myProject;
-	private final File myFile;
-	private final int myLine;
-	private final int myColumn;
+public class OpenIOFileHyperlinkInfo implements FileHyperlinkInfo {
+    private final Project myProject;
+    private final File myFile;
+    private final int myLine;
+    private final int myColumn;
 
-	private OpenFileDescriptor myDescriptor;
-	private boolean isLazyInitialized;
+    private OpenFileDescriptor myDescriptor;
+    private boolean isLazyInitialized;
 
-	public OpenIOFileHyperlinkInfo(final Project project, @Nonnull final File file, final int line, final int column)
-	{
-		myProject = project;
-		myFile = file;
-		myLine = line;
-		myColumn = column;
-	}
+    public OpenIOFileHyperlinkInfo(Project project, @Nonnull File file, int line, int column) {
+        myProject = project;
+        myFile = file;
+        myLine = line;
+        myColumn = column;
+    }
 
-	public OpenIOFileHyperlinkInfo(final Project project, @Nonnull final File file, final int line)
-	{
-		this(project, file, line, 0);
-	}
+    public OpenIOFileHyperlinkInfo(Project project, @Nonnull File file, int line) {
+        this(project, file, line, 0);
+    }
 
-	@Override
-	@Nullable
-	public OpenFileDescriptor getDescriptor()
-	{
-		if(!isLazyInitialized)
-		{
-			final Ref<VirtualFile> virtualFileRef = new Ref<VirtualFile>(null);
-			IdeaInternalUtil.runInsideWriteAction(new ThrowableRunnable<Exception>()
-			{
-				@Override
-				public void run() throws Exception
-				{
-					virtualFileRef.set(LocalFileSystem.getInstance().refreshAndFindFileByIoFile(myFile));
-				}
-			});
-			final VirtualFile virtualFile = virtualFileRef.get();
-			myDescriptor = virtualFile == null ? null : OpenFileDescriptorFactory.getInstance(myProject).newBuilder(virtualFile).line(myLine).column(myColumn).build();
+    @Override
+    @Nullable
+    public OpenFileDescriptor getDescriptor() {
+        if (!isLazyInitialized) {
+            SimpleReference<VirtualFile> virtualFileRef = new SimpleReference<>(null);
+            IdeaInternalUtil.runInsideWriteAction(() -> virtualFileRef.set(LocalFileSystem.getInstance()
+                .refreshAndFindFileByIoFile(myFile)));
+            VirtualFile virtualFile = virtualFileRef.get();
+            myDescriptor = virtualFile == null ? null : OpenFileDescriptorFactory.getInstance(myProject)
+                .newBuilder(virtualFile)
+                .line(myLine)
+                .column(myColumn)
+                .build();
 
-			isLazyInitialized = true;
-		}
-		return myDescriptor;
-	}
+            isLazyInitialized = true;
+        }
+        return myDescriptor;
+    }
 
-	public File getFile()
-	{
-		return myFile;
-	}
+    public File getFile() {
+        return myFile;
+    }
 
-	public int getLine()
-	{
-		return myLine;
-	}
+    public int getLine() {
+        return myLine;
+    }
 
-	public int getColumn()
-	{
-		return myColumn;
-	}
+    public int getColumn() {
+        return myColumn;
+    }
 
-	@Override
-	public void navigate(final Project project)
-	{
-		ApplicationManager.getApplication().runReadAction(new Runnable()
-		{
-			@Override
-			public void run()
-			{
-				final OpenFileDescriptor fileDesc = getDescriptor();
-				if(fileDesc == null)
-				{
-					return;
-				}
-				if(fileDesc.getFile().isValid())
-				{
-					FileEditorManager.getInstance(project).openTextEditorAsync(fileDesc, true);
-				}
-			}
-		});
-	}
+    @Override
+    @RequiredUIAccess
+    public void navigate(Project project) {
+        project.getApplication().runReadAction(() -> {
+            OpenFileDescriptor fileDesc = getDescriptor();
+            if (fileDesc == null) {
+                return;
+            }
+            if (fileDesc.getFile().isValid()) {
+                FileEditorManager.getInstance(project).openTextEditorAsync(fileDesc, true);
+            }
+        });
+    }
 }
 

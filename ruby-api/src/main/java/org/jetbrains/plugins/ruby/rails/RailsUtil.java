@@ -13,12 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.jetbrains.plugins.ruby.rails;
 
-import consulo.application.progress.ProgressIndicator;
-import consulo.application.progress.ProgressManager;
-import consulo.application.progress.Task;
 import consulo.content.bundle.Sdk;
 import consulo.execution.RunManager;
 import consulo.execution.RunnerAndConfigurationSettings;
@@ -32,8 +28,6 @@ import consulo.logging.Logger;
 import consulo.module.Module;
 import consulo.module.ModuleManager;
 import consulo.project.Project;
-import consulo.project.startup.StartupManager;
-import consulo.util.lang.function.ThrowableRunnable;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.VirtualFileManager;
 import consulo.virtualFileSystem.fileType.FileType;
@@ -54,10 +48,13 @@ import org.jetbrains.plugins.ruby.ruby.RubyUtil;
 import org.jetbrains.plugins.ruby.ruby.lang.TextUtil;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.RVirtualPsiUtil;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.holders.RContainer;
-import org.jetbrains.plugins.ruby.ruby.run.*;
+import org.jetbrains.plugins.ruby.ruby.run.Output;
+import org.jetbrains.plugins.ruby.ruby.run.RubyScriptRunner;
+import org.jetbrains.plugins.ruby.ruby.run.RubyScriptRunnerArgumentsProvider;
+import org.jetbrains.plugins.ruby.ruby.run.RunContentDescriptorFactory;
+import org.jetbrains.plugins.ruby.ruby.run.Runner;
 import org.jetbrains.plugins.ruby.ruby.run.filters.RFileLinksFilter;
 import org.jetbrains.plugins.ruby.ruby.sdk.RubySdkUtil;
-import org.jetbrains.plugins.ruby.support.utils.IdeaInternalUtil;
 import org.jetbrains.plugins.ruby.support.utils.VirtualFileUtil;
 import org.jetbrains.yaml.YAMLFileType;
 
@@ -68,10 +65,9 @@ import java.util.StringTokenizer;
 import java.util.function.Function;
 
 /**
- * Created by IntelliJ IDEA.
- *
- * @author: oleg, Roman Chernyatchik
- * @date: 16.09.2006
+ * @author oleg
+ * @author Roman Chernyatchik
+ * @since 2006-09-16
  */
 public class RailsUtil {
     private static final Logger LOG = Logger.getInstance(RailsUtil.class);
