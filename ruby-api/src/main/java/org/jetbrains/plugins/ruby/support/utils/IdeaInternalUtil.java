@@ -13,15 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.jetbrains.plugins.ruby.support.utils;
 
 import consulo.application.AccessRule;
-import consulo.application.ApplicationManager;
+import consulo.application.Application;
 import consulo.application.WriteAction;
 import consulo.logging.Logger;
 import consulo.ui.ModalityState;
-import consulo.util.lang.function.ThrowableRunnable;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.util.lang.function.ThrowingRunnable;
 import jakarta.annotation.Nonnull;
 
 import javax.swing.*;
@@ -29,14 +29,14 @@ import javax.swing.*;
 /**
  * Created by IntelliJ IDEA.
  *
- * @author: Roman Chernyatchik
- * @date: Dec 1, 2007
+ * @author Roman Chernyatchik
+ * @since 2007-12-01
  */
 public class IdeaInternalUtil
 {
 	private static final Logger LOG = Logger.getInstance(IdeaInternalUtil.class);
 
-	public static void runInsideWriteAction(@Nonnull consulo.util.lang.function.ThrowableRunnable<Exception> runnable)
+	public static void runInsideWriteAction(@Nonnull ThrowingRunnable<Exception> runnable)
 	{
 		try
 		{
@@ -51,10 +51,11 @@ public class IdeaInternalUtil
 
 	public static void runWriteAction(@Nonnull Runnable runnable)
 	{
-		ApplicationManager.getApplication().runWriteAction(runnable);
+		Application.get().runWriteAction(runnable);
 	}
 
-	public static void runInEventDispatchThread(final Runnable runnable, final ModalityState state)
+	@RequiredUIAccess
+	public static void runInEventDispatchThread(Runnable runnable, ModalityState state)
 	{
 		if(SwingUtilities.isEventDispatchThread())
 		{
@@ -62,42 +63,23 @@ public class IdeaInternalUtil
 		}
 		else
 		{
-			ApplicationManager.getApplication().invokeAndWait(runnable, state);
+			Application.get().invokeAndWait(runnable, state);
 		}
 	}
 
 
-	public static void runInEDThreadInWriteAction(@Nonnull final ThrowableRunnable<Exception> runnable, final ModalityState state)
+	@RequiredUIAccess
+	public static void runInEDThreadInWriteAction(@Nonnull ThrowingRunnable<Exception> runnable, ModalityState state)
 	{
-		runInEventDispatchThread(new Runnable()
-		{
-			@Override
-			public void run()
-			{
-				runInsideWriteAction(runnable);
-			}
-		}, state);
+		runInEventDispatchThread(() -> runInsideWriteAction(runnable), state);
 	}
 
-	public static void runInsideReadAction(@Nonnull final consulo.util.lang.function.ThrowableRunnable<Exception> runnable)
+	public static void runInsideReadAction(@Nonnull ThrowingRunnable<Exception> runnable)
 	{
-		if(ApplicationManager.getApplication().isUnitTestMode())
+		Application application = Application.get();
+		if(application.isUnitTestMode())
 		{
-			ApplicationManager.getApplication().runReadAction(new Runnable()
-			{
-				@Override
-				public void run()
-				{
-					try
-					{
-						runnable.run();
-					}
-					catch(Exception e)
-					{
-						throw new RuntimeException(e);
-					}
-				}
-			});
+			application.runReadAction(runnable);
 		}
 		else
 		{
