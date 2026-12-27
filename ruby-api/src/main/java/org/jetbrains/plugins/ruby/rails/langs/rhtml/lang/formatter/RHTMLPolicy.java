@@ -96,6 +96,6 @@ public class RHTMLPolicy extends HtmlPolicy
 		{
 			return CodeStyleSettings.DO_NOT_WRAP;
 		}
-		return getSettings().HTML_TEXT_WRAP;
+		return super.getTextWrap(xmlTag);
 	}
 }
