@@ -93,7 +93,6 @@ open module consulo.ruby.api
     exports org.jetbrains.plugins.ruby.rails;
     exports org.jetbrains.plugins.ruby.rails.actions;
     exports org.jetbrains.plugins.ruby.rails.actions.navigation;
-    exports org.jetbrains.plugins.ruby.rails.actions.templates;
     exports org.jetbrains.plugins.ruby.rails.codeInsight;
     exports org.jetbrains.plugins.ruby.rails.codeInsight.daemon;
     exports org.jetbrains.plugins.ruby.rails.facet;

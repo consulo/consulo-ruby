@@ -442,10 +442,6 @@ action.consolerunner.edit.cmdline.dialog.title:
   text: Edit Command Line Arguments
 template.ruby.script.name:
   text: Ruby Script
-template.rhtml.script.name:
-  text: Erb(rhtml) Template
-template.rxml.script.name:
-  text: Builder(rxml) Template
 template.rjs.script.name:
   text: Rjs Template
 template.rspec.script.name:
@@ -1188,26 +1184,14 @@ prompt.enter.new.filetype.name:
   text: 'Enter a new {0} file name:'
 title.new.filetype:
   text: New {0}
-title.new.from.template:
-  text: New {0}
 title.cannot.create.filetype:
   text: Cannot Create {0}
-title.cannot.create.file:
-  text: Cannot Create File
 command.name.create.new.file:
   text: Create {0}
-command.create.file.from.template:
-  text: Create File From Template
 progress.creating.filetype.in.directory:
   text: Creating {0} ''{1}'' in {2}
 progress.deleting:
   text: Deleting
-error.please.enter.a.file.name:
-  text: Please enter a file name
-error.unable.to.parse.template.message:
-  text: |-
-    Unable to parse template "{0}"
-    Error message: {1}
 tab.chooser.project:
   text: Project
 tab.chooser.search.by.name:
