@@ -16,17 +16,16 @@
 
 package org.jetbrains.plugins.ruby.ruby.actions.intention;
 
-import jakarta.annotation.Nonnull;
-
 import consulo.codeEditor.Editor;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
 import consulo.util.lang.ref.Ref;
+import jakarta.annotation.Nonnull;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.expressions.RListOfExpressions;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.impl.methodCall.RCallNavigator;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.methodCall.RCall;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.visitors.RubySystemCallVisitor;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.psi.PsiFile;
 
 /**
  * Created by IntelliJ IDEA.
@@ -34,7 +33,7 @@ import consulo.language.psi.PsiFile;
  * @author: Roman Chernyatchik
  * @date: 16.07.2007
  */
-public abstract class RequirePathIntention implements IntentionAction
+public abstract class RequirePathIntention extends SingleFixIntentionTool
 {
 	@Override
 	public boolean startInWriteAction()

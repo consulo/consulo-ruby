@@ -6,9 +6,11 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorPopupHelper;
+import consulo.language.Language;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -21,6 +23,8 @@ import consulo.ui.ex.popup.JBPopupFactory;
 import consulo.ui.ex.popup.PopupStep;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+import org.jetbrains.plugins.ruby.ruby.lang.RubyFileType;
+import org.jetbrains.plugins.ruby.ruby.lang.RubyLanguage;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.RFile;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.RPsiElement;
 import org.jetbrains.plugins.ruby.ruby.lang.psi.RubyPsiUtil;
@@ -34,27 +38,61 @@ import java.util.List;
  * Replaces a constant with the fully qualified name of the Java class it names: {@code ArrayList} to {@code java.util.ArrayList}.
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "jruby.JavaFullClassNameIntention", categories = "Ruby", fileExtensions = "rb")
-public class JavaFullClassNameIntention implements IntentionAction {
+public class JavaFullClassNameIntention extends SingleFixIntentionTool {
+    @Override
+    public String getId() {
+        return "jruby.JavaFullClassNameIntention";
+    }
+
+    @Override
+    public Language getLanguage() {
+        return RubyLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[0];
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return RubyApiLocalize.intentionJavaFullClassNameDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            RubyFileType.INSTANCE,
+            RubyApiLocalize.intentionJavaFullClassNameBefore(),
+            RubyApiLocalize.intentionJavaFullClassNameAfter()
+        ));
+    }
+
     @Nonnull
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return RubyApiLocalize.rubyIntentionsJavaFullClassName();
     }
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(@Nonnull Project project, Editor editor, PsiFile file) {
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         if (editor == null || !(file instanceof RFile rFile) || !rFile.isInteropEnabled()) {
-            return false;
+            return null;
         }
         RConstant constant = findConstant(editor, file);
-        return constant != null && findClasses(project, constant).length > 0;
+        return constant != null && findClasses(project, constant).length > 0 ? getName() : null;
     }
 
     @Override
     @RequiredUIAccess
-    public void invoke(@Nonnull Project project, Editor editor, PsiFile file) {
+    protected void applyFix(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         RConstant constant = findConstant(editor, file);
         if (constant == null) {
             return;

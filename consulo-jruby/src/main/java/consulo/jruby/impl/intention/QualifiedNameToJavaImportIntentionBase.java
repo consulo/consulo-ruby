@@ -3,10 +3,12 @@ package consulo.jruby.impl.intention;
 import com.intellij.java.language.psi.PsiClass;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -23,7 +25,7 @@ import java.util.List;
 /**
  * Replaces a qualified Java class name with its short name and adds the statement importing the class.
  */
-public abstract class QualifiedNameToJavaImportIntentionBase implements IntentionAction {
+public abstract class QualifiedNameToJavaImportIntentionBase extends SingleFixIntentionTool {
     /**
      * @return the statement importing the class, e.g. {@code java_import java.util.List}
      */
@@ -32,12 +34,22 @@ public abstract class QualifiedNameToJavaImportIntentionBase implements Intentio
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(@Nonnull Project project, Editor editor, PsiFile file) {
-        return editor != null && file instanceof RFile rFile && rFile.isInteropEnabled() && findClassSymbol(findReference(editor, file)) != null;
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        Editor editor = context.editor();
+        PsiFile file = context.file();
+        return editor != null
+            && file instanceof RFile rFile
+            && rFile.isInteropEnabled()
+            && findClassSymbol(findReference(editor, file)) != null
+            ? getName()
+            : null;
     }
 
     @Override
-    public void invoke(@Nonnull Project project, Editor editor, PsiFile file) {
+    protected void applyFix(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         RPsiElement reference = findReference(editor, file);
         ForeignSymbol symbol = findClassSymbol(reference);
         String qualifiedName = symbol != null && symbol.getPsiElement() instanceof PsiClass psiClass ? psiClass.getQualifiedName() : null;
